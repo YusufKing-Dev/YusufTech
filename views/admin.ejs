@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin | <%= site.brand %></title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0f12">
+<link rel="icon" type="image/png" href="<%= site.logo %>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="/css/admin.css">
+<script src="/js/theme.js"></script>
+</head>
+<body data-state="<%= state %>">
+
+<% if (state === "disabled") { %>
+<main class="gate">
+  <div class="gate-card">
+    <img class="gate-logo" src="<%= site.logo %>" alt="" width="52" height="52">
+    <h1>Admin isn't set up yet</h1>
+    <p>Add an <code>ADMIN_PASSWORD</code> setting to your server (Vercel &rarr; Settings &rarr; Environment Variables, or your local <code>.env</code> file), redeploy, then open this page again.</p>
+    <a class="btn btn-ghost" href="/">Back to the site</a>
+  </div>
+</main>
+
+<% } else if (state === "login") { %>
+<main class="gate">
+  <form class="gate-card" id="login" autocomplete="on">
+    <img class="gate-logo" src="<%= site.logo %>" alt="" width="52" height="52">
+    <h1>Admin sign in</h1>
+    <p>Enter your admin password to edit the website.</p>
+    <label class="fld">Password
+      <input type="password" id="pw" name="password" autocomplete="current-password" required autofocus>
+    </label>
+    <button class="btn btn-amber" type="submit">Sign in</button>
+    <p id="loginMsg" class="msg" role="alert"></p>
+    <a class="back" href="/">&larr; Back to the site</a>
+  </form>
+</main>
+<script src="/js/admin-login.js" defer></script>
+
+<% } else { %>
+<div class="app" id="app">
+  <header class="top">
+    <div class="top-in">
+      <a class="top-brand" href="/admin"><img src="<%= site.logo %>" alt="" width="32" height="32"><b>Admin</b></a>
+      <span class="status" id="status" role="status" aria-live="polite">Loading…</span>
+      <a class="btn btn-ghost sm" href="/" target="_blank" rel="noopener">View site</a>
+      <button class="btn btn-ghost sm" id="logout" type="button">Sign out</button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  </header>
+
+  <div class="layout">
+    <nav class="side" id="side" aria-label="Sections"></nav>
+    <main class="main" id="main">
+      <p class="loading" id="loading">Loading your content…</p>
+    </main>
+  </div>
+
+  <div class="savebar" id="savebar">
+    <div class="savebar-in">
+      <span class="savebar-msg" id="savemsg">No changes</span>
+      <button class="btn btn-ghost" id="discard" type="button" disabled>Discard</button>
+      <button class="btn btn-amber" id="save" type="button" disabled>Save changes</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="/js/admin.js" defer></script>
+<% } %>
+
+</body>
+</html>

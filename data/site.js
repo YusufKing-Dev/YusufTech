@@ -1,12 +1,47 @@
 const G = { RC: ["#0f1e3d", "#1b2f57"], LS: ["#e4703c", "#4c7a54"], KK: ["#3a2416", "#6b4226"], NB: ["#d9481d", "#f4b942"], CP: ["#6e1423", "#8a3324"], SW: ["#0e6ba8", "#5fa8d3"], QP: ["#1d2027", "#3a3f4a"], EC: ["#0b4f4a", "#1f7a70"], AP: ["#4a3423", "#7a5a3a"], OU: ["#1a2340", "#2e3d6b"], SB: ["#12306b", "#c8962e"] };
-const OWN_DOMAIN_DEMOS = true; // false = link straight to github.io
-const P = (cat, ini, city, name, desc, slug) => { const gh = `https://yusufking-dev.github.io/${slug}/`, url = OWN_DOMAIN_DEMOS ? `/demos/${slug.toLowerCase()}/` : gh; return { cat, ini, city, name, desc, slug, url, grad: G[ini], shot: `https://image.thum.io/get/width/700/crop/900/noanimate/${gh}`, stack: "HTML · CSS · JS" }; };
-const X = (cat, ini, city, name, desc, url, shot) => ({ cat, ini, city, name, desc, url, grad: G[ini], shot, stack: "Live website", external: true });
+// Projects are plain data so the admin page can edit them. Derived fields (url, preview image) are built in lib/content.js.
+// Demo projects: set "slug" (GitHub Pages repo). Live sites: set "external" to true and give a "link".
+const P = (cat, ini, city, name, desc, slug) => ({ cat, ini, city, name, desc, slug, link: "", external: false, g1: G[ini][0], g2: G[ini][1], shot: "", stack: "HTML · CSS · JS", hidden: false });
+const X = (cat, ini, city, name, desc, link) => ({ cat, ini, city, name, desc, slug: "", link, external: true, g1: G[ini][0], g2: G[ini][1], shot: "", stack: "Live website", hidden: false });
 module.exports = {
   url: "https://www.hireyusuftech.online",
   brand: "YUSUF TECH",
   logo: "https://res.cloudinary.com/drdrwbdkp/image/upload/v1787494646/file_00000000f5b881f7ae73f9618ea5ae58_nqmlm8.png",
   photo: "https://res.cloudinary.com/drdrwbdkp/image/upload/v1787495010/file_00000000dad88210a5a0e6c071fcae65_eofdjw.png",
+  ogTitle: "YUSUF TECH — Web Developer for Businesses & Professionals",
+  ogDescription: "Professional websites, SEO optimization and digital advertising for cafés, laundries, law firms, real estate agencies, schools, and personal brands — by YUSUF TECH.",
+  hero: {
+    status: "Taking new projects",
+    titleBefore: "Websites that make your",
+    words: ["business", "café", "law firm", "school", "brand", "laundry"],
+    titleAfter: "look like it has already made it.",
+    lead: "I design, build, and deploy professional websites for real businesses, from a café menu page to a law firm's practice site to a full school website. Clean, fast, mobile-first, and live on your own domain.",
+    primaryButton: "See my work",
+    secondaryButton: "Get a website for my business",
+    mockUrl: "yourbusiness.com",
+    floats: ["Mobile-first", "SEO-ready", "Live in ~24h"]
+  },
+  text: {
+    navCta: "Start a project",
+    liveSitesLabel: "Live websites",
+    aboutTitle: "Hi, I'm Yusuf.",
+    servicesTitle: "Who I build for",
+    servicesSub: "Every business is different. The website shouldn't look like it isn't.",
+    workTitle: "Featured work",
+    workSub: "{count} live sites across five industries. Each one is a real, working site.",
+    howTitle: "How it works",
+    packagesTitle: "Packages",
+    packagesSub: "Every project is quoted to its scope. These are the starting points.",
+    quoteButton: "Request a quote",
+    noPriceLabel: "Get a quote",
+    skillsTitle: "Skills & tools",
+    whyTitle: "Why work with me",
+    proofTitle: "What clients say",
+    faqTitle: "Questions people ask",
+    contactTitle: "Tell me what you run. I'll tell you what it needs.",
+    contactLead: "Café, laundry, law firm, agency, school, or your own name. If it needs a website that represents it properly, that's what I build.",
+    sendButton: "Send message"
+  },
   title: "YUSUF TECH — Web Developer & Digital Marketing for Businesses in Nigeria",
   description: "YUSUF TECH designs and builds professional websites for cafés, laundries, law firms, real estate agencies, schools, and personal brands — fast, mobile-friendly, and fully deployed — plus SEO and digital advertising to help customers find you. Based in Nigeria, working with clients everywhere.",
   ogImage: "https://res.cloudinary.com/drdrwbdkp/image/upload/v1787495010/file_00000000dad88210a5a0e6c071fcae65_eofdjw.png",
@@ -43,9 +78,6 @@ module.exports = {
   // Add real client quotes here and they appear on the page automatically, e.g.
   // { quote: "Short quote from the client.", name: "Client name", role: "Business, City" }
   testimonials: [],
-  // Icon for each card, in the same order as the lists they belong to.
-  serviceIcons: ["cup", "scale", "building", "school", "user", "bot"],
-  whyIcons: ["chat", "eye", "layout", "bolt", "globe"],
   industries: ["Cafés & restaurants", "Laundry & service businesses", "Law firms", "Real estate", "Schools", "Personal portfolios"],
   about: [
     "I started building websites because I saw too many great ideas held back by a poor online presence. A strong product, business, or project deserves a website that inspires confidence from the first second.",
@@ -58,19 +90,19 @@ module.exports = {
     ["Deployment", ["Vercel & Netlify", "GitHub Pages & Actions"]]
   ],
   why: [
-    ["Fast communication", "You're never left wondering. I reply quickly and keep you updated through the build."],
-    ["Attention to detail", "Every pixel, interaction, and line of code is intentional, so the result feels polished, not rushed."],
-    ["Modern design standards", "Clean layouts, strong typography, and purposeful colour that set you apart from competitors."],
-    ["Performance-focused", "Fast-loading, optimised code that scores high on Core Web Vitals."],
-    ["Range across industries", "From cafés and law firms to schools and Web3 platforms, I fit the design to the brand, not a single template."]
+    ["Fast communication", "You're never left wondering. I reply quickly and keep you updated through the build.", "chat"],
+    ["Attention to detail", "Every pixel, interaction, and line of code is intentional, so the result feels polished, not rushed.", "eye"],
+    ["Modern design standards", "Clean layouts, strong typography, and purposeful colour that set you apart from competitors.", "layout"],
+    ["Performance-focused", "Fast-loading, optimised code that scores high on Core Web Vitals.", "bolt"],
+    ["Range across industries", "From cafés and law firms to schools and Web3 platforms, I fit the design to the brand, not a single template.", "globe"]
   ],
   services: [
-    ["Cafés, laundries & everyday businesses", "Menus, service lists, location maps, and contact forms that work on a phone."],
-    ["Law firms & consultancies", "Credibility-first sites with clear practice areas and a consultation flow that keeps the call to action visible."],
-    ["Real estate & listings", "Photo-forward listings, agent profiles, and inquiry forms that reach you."],
-    ["Schools & institutions", "A distinct design identity for each school, not the same template every academic site shares."],
-    ["Personal portfolios", "For consultants, creatives, and freelancers who need a site that reads as a credential."],
-    ["Bots & Web3", "Telegram bots wired to payment APIs, token deployment, and NFT collections when the project calls for it."]
+    ["Cafés, laundries & everyday businesses", "Menus, service lists, location maps, and contact forms that work on a phone.", "cup"],
+    ["Law firms & consultancies", "Credibility-first sites with clear practice areas and a consultation flow that keeps the call to action visible.", "scale"],
+    ["Real estate & listings", "Photo-forward listings, agent profiles, and inquiry forms that reach you.", "building"],
+    ["Schools & institutions", "A distinct design identity for each school, not the same template every academic site shares.", "school"],
+    ["Personal portfolios", "For consultants, creatives, and freelancers who need a site that reads as a credential.", "user"],
+    ["Bots & Web3", "Telegram bots wired to payment APIs, token deployment, and NFT collections when the project calls for it.", "bot"]
   ],
   marketing: {
     kicker: "Digital Marketing",

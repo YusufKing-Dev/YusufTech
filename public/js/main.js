@@ -6,8 +6,12 @@
   setTimeout(hide, 4000);
 
   var burger = document.getElementById("burger"), menu = document.getElementById("menu");
-  burger.addEventListener("click", function () { burger.setAttribute("aria-expanded", menu.classList.toggle("open")); });
-  menu.addEventListener("click", function (e) { if (e.target.tagName === "A") { menu.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
+  function closeMenu() { menu.classList.remove("open"); burger.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); }
+  burger.addEventListener("click", function () { var o = menu.classList.toggle("open"); burger.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); });
+  menu.addEventListener("click", function (e) { if (e.target.closest("a")) closeMenu(); });
+  document.addEventListener("click", function (e) { if (menu.classList.contains("open") && !menu.contains(e.target) && !burger.contains(e.target)) closeMenu(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+  addEventListener("resize", function () { if (innerWidth > 960) closeMenu(); });
 
   var btns = document.querySelectorAll(".filters button"), cards = document.querySelectorAll(".proj");
   btns.forEach(function (b) {
@@ -100,7 +104,7 @@
   gal.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
   // cursor spotlight on cards
-  document.addEventListener("pointermove", function (e) {
+  if (matchMedia("(hover:hover)").matches) document.addEventListener("pointermove", function (e) {
     var c = e.target.closest && e.target.closest(".card,.proj");
     if (!c) return;
     var r = c.getBoundingClientRect();
@@ -127,6 +131,6 @@
       form.reset(); otherWrap.hidden = true; msg.className = "ok"; msg.textContent = "Message sent. I'll reply within 24 hours.";
     } catch (err) {
       msg.className = "err"; msg.textContent = err.message || "Message could not be sent. Please try WhatsApp or email.";
-    } finally { btn.disabled = false; btn.textContent = "Send message"; }
+    } finally { btn.disabled = false; btn.textContent = btn.dataset.label || "Send message"; }
   });
 })();

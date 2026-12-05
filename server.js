@@ -3,7 +3,8 @@ const express = require("express");
 const helmet = require("helmet");
 const compression = require("compression");
 const rateLimit = require("express-rate-limit");
-const site = require("./data/site");
+const content = require("./lib/content");
+const adminRouter = require("./lib/admin");
 const icon = require("./lib/icons");
 const glyph = require("./lib/glyphs");
 
@@ -16,10 +17,14 @@ app.use(compression());
 
 // Serve each demo from GitHub Pages under /demos/<name>/ so visitors stay on this domain.
 // Registered before helmet so the demos' own scripts and styles aren't blocked by this site's CSP.
-const repos = new Map(site.projects.filter((p) => !p.external).map((p) => [p.slug.toLowerCase(), p.slug]));
-app.get(/^\/demos\/([^/]+)$/, (req, res, next) => repos.has(req.params[0].toLowerCase()) ? res.redirect(302, `/demos/${req.params[0].toLowerCase()}/`) : next());
+const demoRepo = async (name) => {
+  const site = await content.getSite();
+  const hit = site.allProjects.find((p) => !p.external && p.slug.toLowerCase() === name.toLowerCase());
+  return hit ? hit.slug : null;
+};
+app.get(/^\/demos\/([^/]+)$/, async (req, res, next) => (await demoRepo(req.params[0])) ? res.redirect(302, `/demos/${req.params[0].toLowerCase()}/`) : next());
 app.get(/^\/demos\/([^/]+)\/(.*)$/, async (req, res, next) => {
-  const repo = repos.get(req.params[0].toLowerCase());
+  const repo = await demoRepo(req.params[0]);
   if (!repo) return next();
   const qs = req.url.includes("?") ? "?" + req.url.split("?")[1] : "";
   try {
@@ -41,7 +46,7 @@ app.use(helmet({
       styleSrc: ["'self'", "https://fonts.googleapis.com"],
       fontSrc: ["https://fonts.gstatic.com"],
       scriptSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "https://res.cloudinary.com", "https://image.thum.io"],
+      imgSrc: ["'self'", "data:", "https:"], // https: so images added from the admin page work from any host
       connectSrc: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
@@ -49,19 +54,21 @@ app.use(helmet({
     }
   }
 }));
+app.use(adminRouter); // has its own larger JSON parser, so it goes before the 20kb one below
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static(path.join(__dirname, "public"), { maxAge: "7d" }));
 
-app.get("/", (req, res) => res.render("index", { site, icon, glyph }));
+app.get("/", async (req, res) => res.render("index", { site: await content.getSite(), icon, glyph }));
 
-app.get("/robots.txt", (req, res) => res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /demos/\n\nSitemap: ${site.url}/sitemap.xml\n`));
-app.get("/sitemap.xml", (req, res) => res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site.url}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>\n</urlset>\n`));
+app.get("/robots.txt", async (req, res) => { const site = await content.getSite(); res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /demos/\n\nSitemap: ${site.url}/sitemap.xml\n`); });
+app.get("/sitemap.xml", async (req, res) => { const site = await content.getSite(); res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site.url}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>\n</urlset>\n`); });
 
 const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
   message: { ok: false, error: "Too many messages. Please try again in a few minutes or use WhatsApp." } });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 app.post("/api/contact", limiter, async (req, res) => {
+  const site = await content.getSite();
   const { name = "", email = "", type = "", other = "", message = "", website = "" } = req.body || {};
   if (website) return res.json({ ok: true }); // honeypot: bots fill this hidden field
   const n = String(name).trim(), e = String(email).trim(), m = String(message).trim(), t = String(type).trim(), o = String(other).trim();
@@ -94,7 +101,7 @@ app.post("/api/contact", limiter, async (req, res) => {
         to: [e],
         reply_to: process.env.CONTACT_TO || site.email,
         subject: "Thanks for your message | YUSUF TECH",
-        html: `<p>Hi ${esc(n)},</p><p>Thanks for getting in touch about a <b>${esc(kind)}</b> project. I've received your message and will reply within 24 hours.</p><p>If it's urgent, message me on WhatsApp: <a href="${site.socials[0].url}">${site.socials[0].url}</a></p><p>Yusuf<br>YUSUF TECH</p>`
+        html: `<p>Hi ${esc(n)},</p><p>Thanks for getting in touch about a <b>${esc(kind)}</b> project. I've received your message and will reply within 24 hours.</p><p>If it's urgent, message me on ${esc(site.socials[0].label)}: <a href="${esc(site.socials[0].url)}">${esc(site.socials[0].url)}</a></p><p>Yusuf<br>YUSUF TECH</p>`
       })
     }).catch((err) => console.error("auto-reply failed", err.message));
     res.json({ ok: true });
@@ -104,7 +111,7 @@ app.post("/api/contact", limiter, async (req, res) => {
   }
 });
 
-app.use((req, res) => res.status(404).render("404", { site, icon }));
+app.use(async (req, res) => res.status(404).render("404", { site: await content.getSite(), icon }));
 
 if (require.main === module) app.listen(process.env.PORT || 3000, () => console.log("YusufTech on http://localhost:" + (process.env.PORT || 3000)));
 module.exports = app;
